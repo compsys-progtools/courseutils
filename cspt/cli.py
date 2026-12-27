@@ -177,6 +177,20 @@ def issuestat(issue_response):
 
 
 
+def _load_badge_json(stream):
+    """Read one GitHub CLI export from a file or standard input."""
+    try:
+        return json.load(stream)
+    except json.JSONDecodeError as exc:
+        message = f"Invalid badge JSON: {exc}"
+        if exc.msg == "Extra data":
+            message += (
+                ". If you appended multiple exports, rerun your gh pr list --json command with "
+                "> badges.json instead of >> badges.json to overwrite the file."
+            )
+        raise click.ClickException(message) from exc
+
+
 @cspt_cli.command()
 @click.argument('json-output', type =click.File('r'))
 @click.option('-f','--file-out',default=None,
@@ -195,7 +209,7 @@ def progressreport(json_output,file_out, report,soft,brief):
       
      
     '''
-    json_output  = json.load(json_output)
+    json_output = _load_badge_json(json_output)
 
     selected_filters = ['approved']
     if not(soft):
@@ -234,7 +248,7 @@ def badgecounts(json_output,soft,manual):
     '''
 
     # get regular badges
-    json_output = json.load(json_output)
+    json_output = _load_badge_json(json_output)
     selected_filters = ['approved']
     if not(soft):
         selected_filters.append('good_title')
@@ -301,7 +315,7 @@ def prfixlist(json_output,):
     this will include `gh pr list -s all --json title,latestReviews` 
 
     '''
-    gh_dict = json.load(json_output)
+    gh_dict = _load_badge_json(json_output)
 
     nums_avail = 'number' in gh_dict[0].keys()
 
@@ -425,7 +439,7 @@ def earlybonus(json_output,output_yaml, to_file):
     a message. input from  either a file or -for stdin
 
     '''
-    json_output = json.load(json_output)
+    json_output = _load_badge_json(json_output)
     filter_list = ['approved','early']
     try:
         approved_submitted_early = process_pr_json(json_output,titles_only=True,
