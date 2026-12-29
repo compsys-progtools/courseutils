@@ -16,9 +16,9 @@ EARLY_BIRD_DEADLINE_STR = '2026-02-13'
 EARLY_BIRD_DEADLINE= datetime.fromisoformat(EARLY_BIRD_DEADLINE_STR)
 
 def expand_range(first_day,last_day=None,days_of_week=[]):
+    """Expand a single date or include both endpoints when filtering a date range."""
     if last_day:
-        # subtract and expand
-        num_days = (last_day-first_day).days
+        num_days = (last_day - first_day).days + 1
         days_in_range = [first_day+timedelta(i) for i in range(num_days)]
         return [cd for cd in days_in_range if cd.weekday() in days_of_week]
     else: 
